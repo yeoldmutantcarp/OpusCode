@@ -1,0 +1,2 @@
+# OpusCode runtime uses Python standard library only.
+# PyInstaller is installed separately by build_windows_exe.bat when packaging.
