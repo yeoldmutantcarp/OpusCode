@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c12">
+  <meta name="description" content="OpusCode is a free, local-first AI coding workspace powered by models running on your own computer.">
+  <title>OpusCode — AI Coding Workspace</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="OpusCode home">
+        <span class="brand-mark">OC</span>
+        <span class="brand-name">Opus<span>Code</span><small>LOCAL CODING WORKSPACE</small></span>
+      </a>
+      <div class="topbar-center"><span class="status-dot" id="connection-dot"></span><span id="connection-label">Local model disconnected</span></div>
+      <div class="topbar-right">
+        <span class="version-pill">PUBLIC BETA · 0.2</span>
+        <a class="icon-link" href="https://github.com/yeoldmutantcarp/OpusCode" target="_blank" rel="noreferrer" title="GitHub repository" aria-label="GitHub repository">↗</a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar left-sidebar">
+        <section class="side-section project-section">
+          <div class="section-heading"><span>WORKSPACE</span><button class="text-button" id="open-project">＋ Open project</button></div>
+          <div class="project-card">
+            <div class="project-icon">⌘</div>
+            <div class="project-meta"><strong id="project-name">No project open</strong><span id="project-subtitle">Choose a local folder</span></div>
+          </div>
+          <div class="file-toolbar"><span>PROJECT FILES</span><button class="tiny-button" id="refresh-files" title="Refresh project">↻</button></div>
+          <div id="file-tree" class="file-tree empty-tree">
+            <div class="empty-tree-icon">▤</div>
+            <p>Your project files will appear here.</p>
+            <button class="outline-button small" id="open-project-empty">Open a folder</button>
+          </div>
+        </section>
+        <section class="side-section sidebar-bottom">
+          <div class="privacy-card">
+            <div class="privacy-icon">◈</div>
+            <div><strong>Local-first privacy</strong><p>Prompts go to the model server you configure. OpusCode has no hosted AI backend.</p></div>
+          </div>
+          <a class="side-link" href="https://huggingface.co/models?pipeline_tag=text-generation" target="_blank" rel="noreferrer">Explore models on Hugging Face ↗</a>
+          <a class="side-link" href="https://github.com/yeoldmutantcarp/OpusCode" target="_blank" rel="noreferrer">Source code on GitHub ↗</a>
+        </section>
+      </aside>
+
+      <section class="main-panel">
+        <div class="main-heading">
+          <div><div class="eyebrow">YOUR AI DEVELOPMENT DESK</div><h1>Build something <span>brilliant.</span></h1><p>Describe the work. Review the plan. Approve every change.</p></div>
+          <div class="main-heading-actions"><button class="ghost-button" id="clear-chat">Clear chat</button></div>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="Assistant mode">
+          <button class="mode-tab active" data-mode="ask" role="tab" aria-selected="true"><span>✳</span> Ask <small>Explain & debug</small></button>
+          <button class="mode-tab" data-mode="plan" role="tab" aria-selected="false"><span>≡</span> Plan <small>Design the work</small></button>
+          <button class="mode-tab" data-mode="build" role="tab" aria-selected="false"><span>⌘</span> Build <small>Propose file edits</small></button>
+        </div>
+
+        <div class="chat-toolbar"><span id="mode-description">Ask questions about your code, concepts, and errors.</span><span class="context-count" id="context-count">0 files in context</span></div>
+        <div class="conversation" id="conversation" aria-live="polite">
+          <div class="welcome-card" id="welcome-card">
+            <div class="welcome-spark">✳</div>
+            <div class="welcome-kicker">WELCOME TO OPUSCODE</div>
+            <h2>Your next idea<br>starts <span>right here.</span></h2>
+            <p>Connect a model running on your computer, open a project, and start building with an assistant that keeps you in control.</p>
+            <div class="prompt-examples">
+              <button class="example-prompt" data-prompt="Explain the structure of this project and identify its main entry points."><span>⌕</span><span><b>Understand this project</b><small>Map out the important files</small></span><i>↗</i></button>
+              <button class="example-prompt" data-prompt="Review the current project for bugs and suggest a prioritized fix list."><span>⌁</span><span><b>Find bugs and improvements</b><small>Review code and explain issues</small></span><i>↗</i></button>
+              <button class="example-prompt" data-prompt="Plan a polished feature for this project. Include steps and validation checks."><span>✧</span><span><b>Plan a new feature</b><small>Turn an idea into clear steps</small></span><i>↗</i></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="proposal-panel" class="proposal-panel hidden">
+          <div class="proposal-header"><div><span class="proposal-kicker">CHANGE REVIEW</span><h3 id="proposal-title">Proposed changes</h3><p id="proposal-summary"></p></div><span id="proposal-count" class="count-pill">0 files</span></div>
+          <div id="proposal-list" class="proposal-list"></div>
+          <div class="proposal-footer"><span>Nothing is written until you approve.</span><div><button class="ghost-button" id="discard-proposal">Discard</button><button class="primary-button" id="apply-proposal">Approve & apply</button></div></div>
+        </div>
+
+        <div class="composer-wrap">
+          <div class="composer">
+            <textarea id="prompt-input" rows="2" placeholder="Ask OpusCode anything about your project…" aria-label="Message OpusCode"></textarea>
+            <div class="composer-footer">
+              <div class="composer-hints"><span class="local-tag"><i></i> LOCAL MODEL</span><span id="composer-project-hint">Open a project to add file context</span></div>
+              <button class="send-button" id="send-button"><span>Send</span><b>↑</b></button>
+            </div>
+          </div>
+          <div class="composer-note">AI can make mistakes. Review suggestions before using them. <span>Enter to send · Shift + Enter for a new line</span></div>
+        </div>
+      </section>
+
+      <aside class="sidebar right-sidebar">
+        <section class="side-section model-section">
+          <div class="section-heading"><span>MODEL CONNECTION</span><span class="live-indicator"><i></i> PRIVATE</span></div>
+          <div class="model-card">
+            <div class="model-symbol">⌬</div>
+            <div class="model-card-copy"><strong>Local model</strong><span>No hosted AI service</span></div>
+            <span class="model-state" id="model-state">OFFLINE</span>
+          </div>
+          <label class="field-label" for="endpoint-input">OPENAI-COMPATIBLE URL</label>
+          <input id="endpoint-input" class="field" type="url" value="http://localhost:11434/v1" spellcheck="false" autocomplete="off">
+          <label class="field-label" for="model-input">LOCAL MODEL NAME</label>
+          <input id="model-input" class="field" type="text" value="qwen2.5-coder:1.5b" spellcheck="false" autocomplete="off">
+          <div class="model-actions"><button class="primary-button connect-button" id="connect-button">Test connection</button><button class="square-button" id="save-settings" title="Save settings">✓</button></div>
+          <div id="connection-help" class="helper-text">Example: Ollama at localhost:11434. The model must already be running.</div>
+        </section>
+
+        <section class="side-section hf-section">
+          <div class="section-heading"><span>MODEL DISCOVERY</span><span class="hf-tag">HF HUB</span></div>
+          <p class="section-copy">Browse open coding models and inspect their licences before choosing one to run locally.</p>
+          <div class="search-row"><input id="hf-search-input" class="field" type="search" value="Qwen coder GGUF" placeholder="Search coding models"><button id="hf-search-button" class="square-button search-button" title="Search Hugging Face">⌕</button></div>
+          <div id="hf-results" class="hf-results"><div class="hf-empty">Search the Hugging Face Hub to discover models.</div></div>
+          <div class="helper-text">Catalogue search only. Model inference happens on your computer; no Hugging Face Inference API is used.</div>
+        </section>
+
+        <section class="side-section session-section">
+          <div class="section-heading"><span>SESSION</span></div>
+          <div class="session-row"><span>Assistant mode</span><strong id="session-mode">ASK</strong></div>
+          <div class="session-row"><span>Project files</span><strong id="session-files">0</strong></div>
+          <div class="session-row"><span>Changes awaiting review</span><strong id="session-changes">0</strong></div>
+          <div class="session-divider"></div>
+          <div class="safety-note"><span>✓</span><p><b>You stay in control.</b><br>File edits require approval. Terminal commands are never run automatically.</p></div>
+        </section>
+      </aside>
+    </main>
+    <footer class="statusbar"><span><i class="status-dot" id="footer-dot"></i><span id="footer-status">Ready</span></span><span>OPUSCODE · FREE & OPEN SOURCE</span></footer>
+  </div>
+
+  <input id="fallback-folder" type="file" webkitdirectory multiple hidden>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
