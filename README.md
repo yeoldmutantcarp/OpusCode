@@ -2,79 +2,94 @@
 
 **A free, open-source, local-first AI coding workspace.**
 
-OpusCode is a Windows desktop coding assistant that uses a model running on your own computer. It includes built-in search of the public Hugging Face Hub so you can discover coding models, check their licences and formats, then connect a compatible local model server.
+OpusCode is available as a public GitHub Pages web app and as a Windows desktop app. The web app uses a model server running on your own computer, so it needs no hosted AI backend, paid service, or API key.
 
-> **Model clarification:** OpusCode is the application's name. This version does not connect to Claude Opus and does not claim another model is Claude. It runs local models instead; no Anthropic or Hugging Face hosted inference API key is built into the application.
+> **Model clarification:** OpusCode is the application's name. This version does not connect to Claude Opus or claim another model is Claude. It uses local open coding models instead.
+
+## Public web app
+
+The website is served from:
+
+https://yeoldmutantcarp.github.io/OpusCode/
+
+The web app is in `site/` and is deployed by `.github/workflows/deploy-pages.yml`. For the first publication, open **Repository Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**. Then run the **Deploy OpusCode to GitHub Pages** workflow from the Actions tab. Later changes to `site/` deploy automatically.
 
 ## Features
 
-- Windows desktop workspace built with Python and Tkinter.
+- Public static web app hosted on GitHub Pages.
+- Windows desktop app.
 - Hugging Face Hub search for open text-generation and coding models.
 - Connect to a local OpenAI-compatible chat endpoint (default example: Ollama at `http://localhost:11434/v1`).
-- Project explorer and text-file context for coding conversations.
+- Project folder explorer and local text-file context.
 - **Ask** mode for questions, **Plan** mode for implementation plans, and **Build** mode for structured file proposals.
-- Review a unified diff before changing anything.
-- Apply approved changes only; replaced/deleted files are backed up under `.opuscode_backups/`.
-- No automatic shell-command execution. Suggested commands can be copied for inspection.
+- Review proposed changes before writing to disk.
+- Existing files are backed up before replacement or deletion.
+- No automatic shell-command execution.
 - No API key or paid OpusCode subscription is required.
 
-## Costs
+## Costs and model privacy
 
 OpusCode itself is free and has no subscription. Model inference runs on your own computer, so the app does not send prompts to a paid hosted inference provider. You need a compatible local model runtime and model file; downloads can be large, hardware requirements vary, and each model's licence applies. Hugging Face search is a public catalogue lookup, not free hosted inference.
 
-## Run on Windows
+## Web app setup
 
-1. Install Python 3.10 or newer from [python.org](https://www.python.org/downloads/windows/) and enable **Add Python to PATH**.
-2. Download this repository as a ZIP and extract it.
-3. Double-click `run_opuscode.bat`.
-4. Start a compatible local model server and set its URL and model name in **Local settings**.
-5. Open a project folder and choose Ask, Plan, or Build.
-6. In Build mode, inspect each proposed file diff and click **Apply all** only when you approve it.
+1. Open the Pages site in a Chromium-based browser such as Chrome or Edge.
+2. Start your local model server and choose the exact model name shown by that server.
+3. Open **Model connection**, use the local base URL (for Ollama, `http://localhost:11434/v1`), and click **Test connection**.
+4. Click **Open project** and select your project directory.
+5. Use Ask, Plan, or Build. In Build mode inspect the proposed contents and choose **Approve & apply** only when you want to write them.
 
-The application uses Python's standard library at runtime. Tkinter is included with most standard Windows Python installers.
+The browser needs permission to read and write the chosen project folder. Folder editing uses the File System Access API, available in Chromium-based browsers. In browsers without writable folder access, the file list is read-only.
 
-## Local model endpoint
+### Allowing a GitHub Pages origin to connect to local Ollama on Windows
 
-OpusCode expects an OpenAI-compatible endpoint with a `/chat/completions` route. Defaults:
+Ollama restricts browser origins by default. To allow this site:
 
-- Base URL: `http://localhost:11434/v1`
-- Example model name: `qwen2.5-coder:1.5b`
+1. Quit Ollama from its system-tray menu.
+2. In Windows, open **Edit environment variables for your account**.
+3. Add a user variable named `OLLAMA_ORIGINS` with this value: `https://yeoldmutantcarp.github.io`.
+4. Save the change and reopen Ollama.
+5. Return to OpusCode and test the connection again.
 
-The model name is only an example; use the identifier exposed by your local runtime. The model server must already be running. Some models do not support tool/function calling; Ask and Plan need only chat completions, while Build works best with tool-call support.
+Only add the OpusCode site origin, not a wildcard. Other local model servers have their own CORS settings; configure them to allow the same Pages origin. See the [Ollama CORS documentation](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama).
 
-## Search Hugging Face models
+## Windows desktop app
 
-Click **Find HF models** and search for something such as `Qwen coder GGUF`. OpusCode queries the public Hugging Face Hub catalogue and opens the selected model's page in your browser. Check the model licence, size, format, hardware requirements, and local-runtime compatibility before downloading it. This search does not run the model remotely.
+1. Download the Windows executable from the repository's latest successful **Build OpusCode for Windows** workflow.
+2. Open it.
+3. Configure the local model URL and model name.
+4. Open a project directory and use Ask, Plan, or Build.
 
-## Build a Windows EXE
+The Windows workflow tests the project, extracts the readable Python source from the launcher, packages that source directly with PyInstaller, and uploads `OpusCode.exe` as a workflow artifact. This direct-source packaging avoids PyInstaller missing dependencies inside dynamically executed compressed code.
 
-A GitHub Actions workflow runs the tests and builds `OpusCode.exe` for Windows when code is pushed to `main`. Once the workflow succeeds, download the `OpusCode-Windows` artifact from the Actions run. You can also run `build_windows_exe.bat` on Windows; it builds `dist/OpusCode.exe`.
+To build the EXE yourself on Windows, run `build_windows_exe.bat`. Python 3.10+ is required.
+
+## Hugging Face model discovery
+
+Use **Find HF models** in the web app to search the public Hub catalogue and open a model's page. Check the licence, size, format, hardware needs, and local-runtime support before downloading. The app does not use Hugging Face Inference Providers.
 
 ## Safety and privacy
 
-- No cloud AI requests or hosted inference API keys are built into this version.
+- No hosted inference API keys or cloud AI requests are built into this version.
 - Project context excludes `.env*`, common credential filenames, private-key/certificate extensions, hidden directories, caches, and build output.
 - Model-generated paths are validated against traversal and sensitive paths.
 - Changes are previews until the user explicitly approves them.
 - Existing files are backed up before replacement or deletion.
 - Suggested terminal commands are never executed automatically.
-- Review diffs and keep a backup of important work before approving generated changes.
-
-## Readable source
-
-The compact `opuscode.py` launcher contains the application source. Run:
-
-```powershell
-python tools/unpack_source.py
-```
-
-This writes a readable `opuscode_source.py` alongside the launcher. The downloadable source ZIP also includes the readable source directly.
+- Review diffs and keep a backup of important work before approving changes.
 
 ## Project structure
 
 ```text
 OpusCode/
-├── .github/workflows/build-windows.yml
+├── .github/workflows/
+│   ├── build-windows.yml
+│   └── deploy-pages.yml
+├── site/
+│   ├── index.html
+│   ├── styles.css
+│   ├── app.js
+│   └── favicon.svg
 ├── tests/test_core.py
 ├── tools/unpack_source.py
 ├── opuscode.py
